@@ -7,7 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as config_val, device_registry as dev_reg, entity_registry as entity_reg
+from homeassistant.helpers import device_registry as dev_reg, entity_registry as entity_reg
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
@@ -30,7 +30,6 @@ from .readonly import READONLY_SUFFIX
 from .service import async_setup_services
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
-CONFIG_SCHEMA = config_val.removed(DOMAIN, raise_if_present=False)
 _MONTHLY_STATISTICS_INTERVAL = timedelta(hours=1)
 
 
