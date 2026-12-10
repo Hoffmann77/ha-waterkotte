@@ -28,6 +28,16 @@ def test_decode_no_alarms() -> None:
     assert tag.decode_f(tag, [None] * len(tag.tags), LANG_MAP) == ""
 
 
+def test_decode_alarms_skips_invalid_values() -> None:
+    """Test that values which are no numbers (e.g. 'E') don't break the decoding of the other alarms."""
+    tag = WKHPTag.ALARM_BITS
+    values = ["0"] * len(tag.tags)
+    values[0] = "E"
+    values[1] = "4"
+    values[2] = "n/a"
+    assert tag.decode_f(tag, values, LANG_MAP) == LANG_MAP["I2608"][2]
+
+
 def test_monthly_tags_are_unique() -> None:
     """Test that each month has its own tag (an alias would report the value of another month)."""
     for prefix in ("ENG_HEATPUMP_COP_MONTH", "ENG_CONSUMPTION_COMPRESSOR", "ENG_CONSUMPTION_SOURCEPUMP",

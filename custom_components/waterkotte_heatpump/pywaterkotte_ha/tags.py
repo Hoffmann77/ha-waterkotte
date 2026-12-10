@@ -168,7 +168,13 @@ class DataTag(NamedTuple):
         alarms = []
         for error_tag_index, a_val in enumerate(str_vals):
             # the values of the heat pump are strings (e.g. '8' or '8.0')
-            if a_val is None or str(a_val).strip() == "" or self.tags[error_tag_index] not in lang_map:
+            if a_val is None or str(a_val).strip().upper() in ("", "E") or self.tags[error_tag_index] not in lang_map:
+                continue
+            # the heat pump can return values that are no numbers (e.g. 'E') - skip them
+            try:
+                int_val = int(float(a_val))
+            except ValueError:
+                _LOGGER.debug("_decode_alarms(): could not parse '%s' of %s", a_val, self.tags[error_tag_index])
                 continue
             if error_tag_index + 1 == len(str_vals):
                 # the last error field [I2614] only contain 13 bits
@@ -179,7 +185,6 @@ class DataTag(NamedTuple):
             else:
                 bits = range(16)
 
-            int_val = int(float(a_val))
             labels = lang_map[self.tags[error_tag_index]]
             # the labels are mapped by the bit number
             alarms.extend(str(labels[bit]) for bit in bits if int_val & (1 << bit))
